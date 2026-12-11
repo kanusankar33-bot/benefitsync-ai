@@ -12,6 +12,7 @@ from app.core.security import generate_secure_token, hash_password
 from app.database import get_db
 from app.models.organization import OrganizationMember, TeamInvitation, User
 from app.services.audit_service import log_audit_event
+from app.services.email_service import send_team_invitation_email
 
 router = APIRouter(prefix="/organizations", tags=["Organizations & Team"])
 
@@ -187,6 +188,7 @@ def invite_member(
     db.add(inv)
     log_audit_event(db, action="team.invited", resource_type="team_invitation", organization_id=ctx.org_id, user_id=ctx.user.id, metadata={"role": payload.role})
     db.commit()
+    send_team_invitation_email(inv.email, ctx.organization.name, inv.role, inv.token)
     return {"id": str(inv.id), "email": inv.email, "role": inv.role, "token": inv.token, "status": inv.status}
 
 

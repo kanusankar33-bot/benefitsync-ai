@@ -1,0 +1,58 @@
+name: BenefitSync AI CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: benefitsync
+          POSTGRES_PASSWORD: benefitsync_ci_pass
+          POSTGRES_DB: benefitsync
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Run migrations & seed
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+psycopg2://benefitsync:benefitsync_ci_pass@localhost:5432/benefitsync
+        run: |
+          alembic upgrade head
+          PYTHONPATH=. python app/seed.py
+      - name: Run pytest suite
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+psycopg2://benefitsync:benefitsync_ci_pass@localhost:5432/benefitsync
+        run: PYTHONPATH=. pytest -v
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install & build Next.js
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build

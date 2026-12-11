@@ -26,6 +26,7 @@ from app.database import get_db
 from app.models.organization import Organization, OrganizationMember, User
 from app.services.audit_service import log_audit_event
 from app.services.billing_service import create_default_subscription
+from app.services.email_service import send_password_reset_email, send_verification_email
 from app.services.sftp_service import create_notification
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -170,6 +171,7 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
         metadata={"plan_tier": tier},
     )
     db.commit()
+    send_verification_email(user.email, user.first_name, verify_token)
 
     resp = _serialize_auth_response(user, org, ROLE_AGENCY_OWNER)
     resp["email_verification_token"] = verify_token  # Returned for automated testing / dev verification
@@ -293,6 +295,7 @@ def request_password_reset(payload: PasswordResetRequest, db: Session = Depends(
         user.password_reset_token = token
         user.password_reset_expires = datetime.now(timezone.utc) + timedelta(hours=1)
         db.commit()
+        send_password_reset_email(user.email, user.first_name, token)
     return {
         "message": "If an account exists for that email, a password recovery link has been generated.",
         "reset_token_dev": token,
