@@ -142,7 +142,7 @@ def answer_assistant_query(
             )
         else:
             answer = "There are currently no open validation or reconciliation flags in your workspace."
-    elif "summary" in q_lower or "reconcil" in q_lower:
+    elif "summar" in q_lower or "reconcil" in q_lower:
         crit_v = sum(1 for v in open_vals if v.severity == "critical")
         crit_r = sum(1 for r in open_recons if r.severity == "critical")
         manual = sum(1 for r in open_recons if r.status == "manual_review")
