@@ -115,8 +115,8 @@ export default function ReconciliationPage() {
 
       <div className="space-y-3">
         {results.map((r) => (
-          <div key={r.id} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1 text-xs max-w-3xl">
+          <div key={r.id} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div className="space-y-1 text-xs flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-bold text-slate-900 uppercase">{r.discrepancy_type.replace(/_/g, " ")}</span>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${r.severity === "critical" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"}`}>
@@ -133,12 +133,12 @@ export default function ReconciliationPage() {
             </div>
 
             {r.status === "open" || r.status === "manual_review" ? (
-              <div className="flex gap-2">
-                <button onClick={() => resolveDiscrepancy(r.id, "resolved")} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Resolve</button>
-                <button onClick={() => resolveDiscrepancy(r.id, "ignored")} className="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold">Ignore</button>
+              <div className="flex gap-2 shrink-0 sm:pt-0.5">
+                <button onClick={() => resolveDiscrepancy(r.id, "resolved")} className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Resolve</button>
+                <button onClick={() => resolveDiscrepancy(r.id, "ignored")} className="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-600 text-xs font-semibold">Ignore</button>
               </div>
             ) : (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 shrink-0">
                 <CheckCircle2 className="w-4 h-4" /> {r.status}
               </span>
             )}

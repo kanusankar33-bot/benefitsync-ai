@@ -46,10 +46,21 @@ def get_dashboard_summary(
     # Time saved estimate grounded strictly in actual rows processed (~1.5 minutes saved per validated/reconciled row)
     estimated_hours_saved = round((total_rows * 1.5) / 60.0, 1) if total_rows > 0 else 0.0
 
-    # Chart 1: Errors by category
-    cat_counter = Counter(v.category.replace("_", " ").title() for v in val_results)
+    # Chart 1: Errors by category (normalized so validation & reconciliation share canonical labels)
+    CATEGORY_LABELS = {
+        "terminated_with_active_coverage": "Terminated With Active Coverage",
+        "terminated_active_coverage": "Terminated With Active Coverage",
+        "missing_in_census": "Missing In Census",
+        "missing_in_enrollment": "Missing In Enrollment",
+        "inconsistent_records": "Inconsistent Records",
+    }
+    cat_counter = Counter(
+        CATEGORY_LABELS.get(v.category, v.category.replace("_", " ").title())
+        for v in val_results
+    )
     for r in recon_results:
-        cat_counter[r.discrepancy_type.replace("_", " ").title()] += 1
+        label = CATEGORY_LABELS.get(r.discrepancy_type, r.discrepancy_type.replace("_", " ").title())
+        cat_counter[label] += 1
     errors_by_category = [{"category": k, "count": v} for k, v in cat_counter.most_common(8)]
 
     # Chart 2: Errors by employer

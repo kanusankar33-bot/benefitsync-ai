@@ -17,6 +17,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  Legend,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -123,15 +124,18 @@ export default function ExecutiveDashboardPage() {
                   dataKey="count"
                   nameKey="severity"
                   cx="50%"
-                  cy="50%"
-                  outerRadius={85}
+                  cy="46%"
+                  outerRadius={78}
                   label
                 >
-                  {(charts.discrepancies_by_severity || []).map((entry: any) => (
-                    <Cell key={entry.severity} fill={SEVERITY_COLORS[entry.severity] || "#64748B"} />
-                  ))}
+                  {(charts.discrepancies_by_severity || [])
+                    .filter((d: any) => d.count > 0)
+                    .map((entry: any) => (
+                      <Cell key={entry.severity} fill={SEVERITY_COLORS[entry.severity] || "#64748B"} />
+                    ))}
                 </Pie>
                 <Tooltip />
+                <Legend verticalAlign="bottom" height={28} iconType="circle" />
               </PieChart>
             </ResponsiveContainer>
           </div>
